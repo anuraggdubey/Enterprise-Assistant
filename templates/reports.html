@@ -37,11 +37,22 @@
 
     .footer { height: 44px; background: var(--navy); display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: auto; }
     .footer span { font-size: 11px; color: rgba(238,236,234,0.55); }
+
+    /* Mobile */
+    .menu-toggle { display: none; font-size: 24px; cursor: pointer; color: var(--text-primary); user-select: none; }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 32px; gap: 16px; z-index: 99; }
+      .nav-links.show { display: flex; }
+      .navbar { padding: 0 16px; }
+      .content { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
 <nav class="navbar">
   <a href="/" class="nav-brand"><span class="dot"></span> Acme Ops</a>
+  <div class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</div>
   <ul class="nav-links">
     <li><a href="/">Assistant</a></li>
     <li><a href="/employees">Employees</a></li>

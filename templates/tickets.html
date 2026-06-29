@@ -39,11 +39,24 @@
 
     .footer { height: 44px; background: var(--navy); display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: auto; }
     .footer span { font-size: 11px; color: rgba(238,236,234,0.55); }
+
+    /* Mobile */
+    .menu-toggle { display: none; font-size: 24px; cursor: pointer; color: var(--text-primary); user-select: none; }
+    .data-table-wrapper { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; }
+    .data-table { border: none; }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 56px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 32px; gap: 16px; z-index: 99; }
+      .nav-links.show { display: flex; }
+      .navbar { padding: 0 16px; }
+      .content { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
 <nav class="navbar">
   <a href="/" class="nav-brand"><span class="dot"></span> Acme Ops</a>
+  <div class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</div>
   <ul class="nav-links">
     <li><a href="/">Assistant</a></li>
     <li><a href="/employees">Employees</a></li>
@@ -58,28 +71,30 @@
 
 <div class="content">
   <h1>Active Support Tickets</h1>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Title</th>
-        <th>Status</th>
-        <th>Priority</th>
-        <th>Category</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for tkt in tickets %}
-      <tr>
-        <td>{{ tkt.id }}</td>
-        <td><strong>{{ tkt.title }}</strong></td>
-        <td><span class="status-badge status-{{ tkt.status }}">{{ tkt.status }}</span></td>
-        <td style="text-transform: capitalize;">{{ tkt.priority }}</td>
-        <td>{{ tkt.category }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Category</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tkt in tickets %}
+        <tr>
+          <td>{{ tkt.id }}</td>
+          <td><strong>{{ tkt.title }}</strong></td>
+          <td><span class="status-badge status-{{ tkt.status }}">{{ tkt.status }}</span></td>
+          <td style="text-transform: capitalize;">{{ tkt.priority }}</td>
+          <td>{{ tkt.category }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <footer class="footer">
