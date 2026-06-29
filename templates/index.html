@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acme Ops — Enterprise Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    /* ── Tokens ────────────────────────────────────────────────── */
+    :root {
+      --surface:       #F7F6F2;
+      --surface-alt:   #EEECEA;
+      --border:        #D8D5CF;
+      --text-primary:  #1A1917;
+      --text-muted:    #6B6760;
+      --text-inverse:  #F7F6F2;
+      --navy:          #1C2B4A;
+      --navy-hover:    #253663;
+      --amber:         #C8922A;
+      --amber-light:   #FDF3E0;
+      --amber-border:  #E8C170;
+      --success:       #2D6A4F;
+      --success-bg:    #EAF4EE;
+      --error:         #9B2335;
+      --error-bg:      #FDECEA;
+      --font-display:  'DM Sans', sans-serif;
+      --font-body:     'Inter', sans-serif;
+      --font-mono:     'JetBrains Mono', monospace;
+    }
+
+    /* ── Base ──────────────────────────────────────────────────── */
+    body {
+      font-family: var(--font-body);
+      background: var(--surface);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Navbar ────────────────────────────────────────────────── */
+    .navbar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+    .nav-brand {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 19px;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--amber);
+    }
+
+    /* ── Hero ──────────────────────────────────────────────────── */
+    .hero {
+      height: 56px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      flex-shrink: 0;
+    }
+    .hero-text {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-inverse);
+      letter-spacing: -0.01em;
+    }
+    .session-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(238,236,234,0.85);
+    }
+    .session-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* ── Main Layout ───────────────────────────────────────────── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Chat Panel ────────────────────────────────────────────── */
+    .chat-panel {
+      flex: 0 0 65%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .messages::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+
+    /* ── Welcome State ─────────────────────────────────────────── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      padding: 40px;
+      gap: 16px;
+    }
+    .welcome-icon {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 4px;
+    }
+    .welcome-icon span {
+      background: var(--border);
+      border-radius: 2px;
+      display: block;
+    }
+    .welcome h2 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 22px;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .welcome p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 300px;
+      line-height: 1.6;
+    }
+    .example-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 360px;
+      margin-top: 8px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: left;
+      background: transparent;
+      font-family: var(--font-body);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .pill:hover {
+      border-color: var(--amber);
+      color: var(--text-primary);
+      background: var(--amber-light);
+    }
+
+    /* ── Messages ──────────────────────────────────────────────── */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.assistant { align-items: flex-start; }
+
+    .msg-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .msg-bubble {
+      max-width: 80%;
+      padding: 13px 17px;
+      border-radius: 3px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .msg-bubble.user {
+      background: var(--navy);
+      color: var(--text-inverse);
+      font-family: var(--font-body);
+      border-radius: 6px 6px 2px 6px;
+    }
+    .msg-bubble.assistant {
+      background: var(--surface-alt);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      border-left: 3px solid var(--amber);
+      border-radius: 2px 6px 6px 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── Loading dots ──────────────────────────────────────────── */
+    .loading-bubble {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--amber);
+      border-radius: 2px 6px 6px 6px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .loading-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; }
+      40%           { opacity: 1; }
+    }
+
+    /* ── Input Bar ─────────────────────────────────────────────── */
+    .input-bar {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .input-bar textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #fff;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+      min-height: 44px;
+      max-height: 120px;
+      overflow-y: auto;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-bar textarea::placeholder { color: var(--text-muted); }
+    .input-bar textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(200,146,42,0.18);
+    }
+    .char-count {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: none;
+    }
+    .ask-btn {
+      background: var(--navy);
+      color: var(--text-inverse);
+      border: none;
+      border-radius: 3px;
+      padding: 11px 20px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+      height: 44px;
+    }
+    .ask-btn:hover:not(:disabled) { background: var(--navy-hover); }
+    .ask-btn:active:not(:disabled) { transform: scale(0.98); }
+    .ask-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Action Log Panel ──────────────────────────────────────── */
+    .log-panel {
+      flex: 0 0 35%;
+      background: var(--surface-alt);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .log-inner {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .log-inner::-webkit-scrollbar { width: 3px; }
+    .log-inner::-webkit-scrollbar-thumb { background: var(--border); }
+
+    .log-section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Tool call badges */
+    .tool-badges { display: flex; flex-direction: column; gap: 8px; }
+    .tool-badge {
+      background: var(--amber-light);
+      border: 1px solid var(--amber-border);
+      border-radius: 3px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      animation: slideIn 0.2s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(12px); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--amber);
+    }
+    .tool-input {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+    }
+    .tool-status {
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .tool-status.success { color: var(--success); }
+    .tool-status.error   { color: var(--error); }
+
+    .no-tools {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Quick actions */
+    .quick-actions { display: flex; flex-direction: column; gap: 6px; }
+    .quick-btn {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 9px 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+      width: 100%;
+    }
+    .quick-btn:hover {
+      border-color: var(--amber);
+      background: var(--surface);
+    }
+
+    /* Session info */
+    .session-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .session-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .clear-session {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--error);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      font-family: var(--font-body);
+      margin-top: 2px;
+    }
+    .clear-session:hover { text-decoration: underline; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    .footer {
+      height: 44px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .footer span {
+      font-size: 11px;
+      color: rgba(238,236,234,0.55);
+      font-family: var(--font-body);
+    }
+    .footer .sep { opacity: 0.3; }
+
+    /* ── Toast ─────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 60px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 999;
+    }
+    .toast {
+      width: 280px;
+      padding: 12px 16px;
+      border-radius: 3px;
+      font-size: 13px;
+      color: var(--text-primary);
+      animation: toastIn 0.18s ease-out;
+      border-left: 3px solid transparent;
+    }
+    .toast.success {
+      background: var(--success-bg);
+      border-left-color: var(--success);
+    }
+    .toast.error {
+      background: var(--error-bg);
+      border-left-color: var(--error);
+    }
+    @keyframes toastIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    /* ── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .log-panel { display: none; }
+      .chat-panel { flex: 1; }
+      .navbar { padding: 0 16px; }
+      .hero { padding: 0 16px; }
+      .messages { padding: 20px 16px; }
+      .input-bar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="#" class="nav-brand">
+    <span class="dot"></span>
+    Acme Ops
+  </a>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Assistant</a></li>
+    <li><a href="/employees">Employees</a></li>
+    <li><a href="/tickets">Tickets</a></li>
+    <li><a href="/reports">Reports</a></li>
+  </ul>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────── -->
+<div class="hero">
+  <span class="hero-text">Ask anything. Act on everything.</span>
+  <div class="session-badge">
+    <span class="session-dot"></span>
+    Session active
+  </div>
+</div>
+
+<!-- ── Main ───────────────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Chat Panel -->
+  <div class="chat-panel">
+    <div class="messages" id="messages">
+      <!-- Welcome state -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <h2 id="greeting">Good morning.</h2>
+        <p>Ask about an employee, file a support ticket, or pull a department report.</p>
+        <div class="example-pills">
+          <button class="pill" onclick="fillInput('Who leads the Engineering team?')">Who leads the Engineering team?</button>
+          <button class="pill" onclick="fillInput('Create a ticket — my laptop won\'t boot')">Create a ticket — my laptop won't boot</button>
+          <button class="pill" onclick="fillInput('Show me a ticket summary report')">Show me a ticket summary report</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input bar -->
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea
+          id="questionInput"
+          placeholder="Ask about employees, tickets, or reports..."
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="handleInput(this)"
+        ></textarea>
+        <span class="char-count" id="charCount"></span>
+      </div>
+      <button class="ask-btn" id="askBtn" onclick="ask()" disabled>Ask →</button>
+    </div>
+  </div>
+
+  <!-- Action Log Panel -->
+  <div class="log-panel">
+    <div class="log-inner">
+
+      <!-- Tool calls -->
+      <div>
+        <div class="log-section-label">Tool Calls</div>
+        <div class="tool-badges" id="toolBadges">
+          <span class="no-tools" id="noTools">No tools called yet.</span>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div>
+        <div class="log-section-label">Quick Actions</div>
+        <div class="quick-actions">
+          <button class="quick-btn" onclick="fillInput('Show me a headcount report')">Show headcount report</button>
+          <button class="quick-btn" onclick="fillInput('List all open tickets')">List all open tickets</button>
+          <button class="quick-btn" onclick="fillInput('What are the open positions across departments?')">Open positions by dept</button>
+        </div>
+      </div>
+
+      <!-- Session info -->
+      <div>
+        <div class="log-section-label">Session</div>
+        <div class="session-info">
+          <span class="session-meta" id="sessionIdDisplay">—</span>
+          <span class="session-meta" id="turnCount">0 turns</span>
+          <button class="clear-session" onclick="clearSession()">Clear session</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ──────────────────────────────────────────────────── -->
+<footer class="footer">
+  <span>Acme Corp Internal</span>
+  <span class="sep">·</span>
+  <span>v1.0.0</span>
+  <span class="sep">·</span>
+  <span>Powered by Gemini</span>
+</footer>
+
+<!-- ── Toast container ─────────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── JavaScript ──────────────────────────────────────────────── -->
+<script>
+  // ── State ─────────────────────────────────────────────────────
+  let sessionId = null;
+  let turns = 0;
+  let isLoading = false;
+
+  // ── Init ──────────────────────────────────────────────────────
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.';
+  document.getElementById('greeting').textContent = greeting;
+
+  // ── Input handling ─────────────────────────────────────────────
+  function handleInput(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+
+    const val = el.value.trim();
+    document.getElementById('askBtn').disabled = !val || isLoading;
+
+    const cc = document.getElementById('charCount');
+    if (el.value.length > 200) {
+      cc.style.display = 'block';
+      cc.textContent = el.value.length + ' / 2000';
+    } else {
+      cc.style.display = 'none';
+    }
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!document.getElementById('askBtn').disabled) ask();
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('questionInput').value = '';
+      handleInput(document.getElementById('questionInput'));
+    }
+  }
+
+  function fillInput(text) {
+    const input = document.getElementById('questionInput');
+    input.value = text;
+    input.focus();
+    handleInput(input);
+  }
+
+  // ── Ask ───────────────────────────────────────────────────────
+  async function ask() {
+    const input = document.getElementById('questionInput');
+    const question = input.value.trim();
+    if (!question || isLoading) return;
+
+    setLoading(true);
+
+    // Hide welcome state
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    // Add user message
+    appendMessage('user', question);
+
+    // Add loading bubble
+    const loadingId = addLoadingBubble();
+
+    // Clear input
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('askBtn').disabled = true;
+    if (document.getElementById('charCount')) {
+      document.getElementById('charCount').style.display = 'none';
+    }
+
+    try {
+      const body = { question };
+      if (sessionId) body.session_id = sessionId;
+
+      const res = await fetch('/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      removeLoadingBubble(loadingId);
+
+      if (!res.ok) {
+        appendMessage('assistant', '⚠ ' + (data.detail || 'Something went wrong. Please try again.'));
+        showToast(data.detail || 'Request failed.', 'error');
+      } else {
+        appendMessage('assistant', data.answer);
+        sessionId = data.session_id;
+        turns = data.turns_in_session;
+        updateSessionDisplay();
+        renderToolBadges(data.tool_calls || []);
+      }
+
+    } catch (err) {
+      removeLoadingBubble(loadingId);
+      appendMessage('assistant', '⚠ Could not reach the server. Is it running?');
+      showToast('Server unreachable.', 'error');
+    }
+
+    setLoading(false);
+    input.focus();
+  }
+
+  // ── Message rendering ──────────────────────────────────────────
+  function appendMessage(role, text) {
+    const messages = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + role;
+
+    if (role === 'assistant') {
+      const label = document.createElement('div');
+      label.className = 'msg-label';
+      label.textContent = 'Assistant';
+      row.appendChild(label);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble ' + role;
+    bubble.textContent = text;
+    row.appendChild(bubble);
+
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addLoadingBubble() {
+    const messages = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row assistant';
+
+    const label = document.createElement('div');
+    label.className = 'msg-label';
+    label.textContent = 'Assistant';
+    row.appendChild(label);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'loading-bubble';
+    bubble.innerHTML = '<div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>';
+    row.appendChild(bubble);
+
+    const id = 'loading-' + Date.now();
+    row.id = id;
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+    return id;
+  }
+
+  function removeLoadingBubble(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  // ── Tool badges ────────────────────────────────────────────────
+  function renderToolBadges(toolCalls) {
+    const container = document.getElementById('toolBadges');
+    const noTools = document.getElementById('noTools');
+
+    if (toolCalls.length === 0) return;
+    if (noTools) noTools.remove();
+
+    toolCalls.forEach((tc, i) => {
+      const badge = document.createElement('div');
+      badge.className = 'tool-badge';
+
+      const inputSummary = Object.entries(tc.input || {})
+        .map(([k, v]) => k + ': ' + JSON.stringify(v))
+        .join(', ')
+        .slice(0, 60);
+
+      badge.innerHTML = `
+        <div class="tool-name">⚡ ${tc.tool}</div>
+        ${inputSummary ? '<div class="tool-input">' + inputSummary + '</div>' : ''}
+        <div class="tool-status ${tc.success ? 'success' : 'error'}">
+          ${tc.success ? '✓ success' : '✗ failed'}
+        </div>
+      `;
+
+      // Only animate the first new badge
+      if (i > 0) badge.style.animation = 'none';
+
+      container.appendChild(badge);
+    });
+  }
+
+  // ── Session ────────────────────────────────────────────────────
+  function updateSessionDisplay() {
+    document.getElementById('sessionIdDisplay').textContent =
+      sessionId ? sessionId.slice(0, 8) + '...' : '—';
+    document.getElementById('turnCount').textContent =
+      turns + (turns === 1 ? ' turn' : ' turns');
+  }
+
+  function clearSession() {
+    sessionId = null;
+    turns = 0;
+    updateSessionDisplay();
+
+    const messages = document.getElementById('messages');
+    messages.innerHTML = '';
+
+    // Re-add welcome state
+    const welcome = document.createElement('div');
+    welcome.className = 'welcome';
+    welcome.id = 'welcome';
+    welcome.innerHTML = `
+      <div class="welcome-icon">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <h2>${greeting}</h2>
+      <p>Ask about an employee, file a support ticket, or pull a department report.</p>
+      <div class="example-pills">
+        <button class="pill" onclick="fillInput('Who leads the Engineering team?')">Who leads the Engineering team?</button>
+        <button class="pill" onclick="fillInput('Create a ticket — my laptop won\\'t boot')">Create a ticket — my laptop won't boot</button>
+        <button class="pill" onclick="fillInput('Show me a ticket summary report')">Show me a ticket summary report</button>
+      </div>
+    `;
+    messages.appendChild(welcome);
+
+    // Clear tool badges
+    const badges = document.getElementById('toolBadges');
+    badges.innerHTML = '<span class="no-tools" id="noTools">No tools called yet.</span>';
+
+    showToast('Session cleared.', 'success');
+  }
+
+  // ── Loading state ──────────────────────────────────────────────
+  function setLoading(state) {
+    isLoading = state;
+    const btn = document.getElementById('askBtn');
+    btn.disabled = state;
+    btn.textContent = state ? 'Thinking...' : 'Ask →';
+  }
+
+  // ── Toast ──────────────────────────────────────────────────────
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.textContent = message;
+    container.appendChild(toast);
+    const ttl = type === 'error' ? 6000 : 4000;
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.2s';
+      setTimeout(() => toast.remove(), 200);
+    }, ttl);
+  }
+</script>
+</body>
+</html>

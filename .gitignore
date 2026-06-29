@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+AI_Enterprise_Assistant_Build_Guide.md
+Frontend_UI_UX_Guide.md

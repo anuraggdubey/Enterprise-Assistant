@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acme Ops — Reports</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --surface: #F7F6F2; --surface-alt: #EEECEA; --border: #D8D5CF;
+      --text-primary: #1A1917; --text-muted: #6B6760; --text-inverse: #F7F6F2;
+      --navy: #1C2B4A; --amber: #C8922A;
+      --font-display: 'DM Sans', sans-serif; --font-body: 'Inter', sans-serif;
+    }
+    body { font-family: var(--font-body); background: var(--surface); color: var(--text-primary); display: flex; flex-direction: column; min-height: 100vh; }
+    
+    .navbar { height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+    .nav-brand { font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--text-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-family: var(--font-display); font-weight: 500; font-size: 12px; color: var(--text-muted); text-decoration: none; text-transform: uppercase; letter-spacing: 0.07em; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-primary); border-bottom-color: var(--amber); }
+    
+    .hero { height: 56px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+    .hero-text { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--text-inverse); }
+    
+    .content { padding: 40px; max-width: 1200px; margin: 0 auto; width: 100%; flex: 1; }
+    h1 { font-family: var(--font-display); font-weight: 600; margin-bottom: 24px; }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
+    .card h3 { font-family: var(--font-display); margin-bottom: 16px; font-size: 18px; }
+    .stat { margin-bottom: 12px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 24px; font-weight: 500; font-family: var(--font-display); margin-top: 4px; }
+
+    .footer { height: 44px; background: var(--navy); display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: auto; }
+    .footer span { font-size: 11px; color: rgba(238,236,234,0.55); }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><span class="dot"></span> Acme Ops</a>
+  <ul class="nav-links">
+    <li><a href="/">Assistant</a></li>
+    <li><a href="/employees">Employees</a></li>
+    <li><a href="/tickets">Tickets</a></li>
+    <li><a href="/reports" class="active">Reports</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <span class="hero-text">Department Overviews</span>
+</div>
+
+<div class="content">
+  <h1>Reports</h1>
+  <div class="grid">
+    {% for dept in departments %}
+    <div class="card">
+      <h3>{{ dept.name }}</h3>
+      <div class="stat">
+        <div class="stat-label">Headcount</div>
+        <div class="stat-val">{{ dept.headcount }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Budget Used</div>
+        <div class="stat-val">{{ dept.budget_used_pct }}%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Open Positions</div>
+        <div class="stat-val">{{ dept.open_positions }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<footer class="footer">
+  <span>Acme Corp Internal</span><span class="sep">·</span><span>v1.0.0</span>
+</footer>
+</body>
+</html>

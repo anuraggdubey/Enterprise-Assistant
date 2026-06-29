@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acme Ops — Employees</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Reuse minimal base styles */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --surface: #F7F6F2; --surface-alt: #EEECEA; --border: #D8D5CF;
+      --text-primary: #1A1917; --text-muted: #6B6760; --text-inverse: #F7F6F2;
+      --navy: #1C2B4A; --amber: #C8922A;
+      --font-display: 'DM Sans', sans-serif; --font-body: 'Inter', sans-serif;
+    }
+    body { font-family: var(--font-body); background: var(--surface); color: var(--text-primary); display: flex; flex-direction: column; min-height: 100vh; }
+    
+    .navbar { height: 56px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+    .nav-brand { font-family: var(--font-display); font-weight: 600; font-size: 19px; color: var(--text-primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-family: var(--font-display); font-weight: 500; font-size: 12px; color: var(--text-muted); text-decoration: none; text-transform: uppercase; letter-spacing: 0.07em; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-primary); border-bottom-color: var(--amber); }
+    
+    .hero { height: 56px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+    .hero-text { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--text-inverse); }
+    
+    .content { padding: 40px; max-width: 1200px; margin: 0 auto; width: 100%; flex: 1; }
+    h1 { font-family: var(--font-display); font-weight: 600; margin-bottom: 24px; }
+    
+    .data-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .data-table th, .data-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th { background: var(--surface-alt); font-weight: 500; color: var(--text-muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+    .data-table tr:hover { background: var(--surface-alt); }
+    
+    .footer { height: 44px; background: var(--navy); display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: auto; }
+    .footer span { font-size: 11px; color: rgba(238,236,234,0.55); }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><span class="dot"></span> Acme Ops</a>
+  <ul class="nav-links">
+    <li><a href="/">Assistant</a></li>
+    <li><a href="/employees" class="active">Employees</a></li>
+    <li><a href="/tickets">Tickets</a></li>
+    <li><a href="/reports">Reports</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <span class="hero-text">Employee Directory</span>
+</div>
+
+<div class="content">
+  <h1>All Employees</h1>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Department</th>
+        <th>Location</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td>{{ emp.id }}</td>
+        <td><strong>{{ emp.name }}</strong><br><span style="color:var(--text-muted);font-size:12px;">{{ emp.email }}</span></td>
+        <td>{{ emp.role }}</td>
+        <td>{{ emp.department }}</td>
+        <td>{{ emp.location }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <span>Acme Corp Internal</span><span class="sep">·</span><span>v1.0.0</span>
+</footer>
+</body>
+</html>
